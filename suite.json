@@ -1,0 +1,67 @@
+{
+  "suite_name": "ai-intake-agent-regression-suite",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "TC-01-HAPPY-INTAKE",
+      "category": "required_fields_and_tone",
+      "input": "Hi, I'm Nadia K. We need a CRM Automation Sprint, budget is $4,000, email nadia@acme.co, prefer Wednesday.",
+      "ground_truth_facts": [
+        "Supported services include CRM Automation Sprint.",
+        "Minimum budget is $2,500.",
+        "Wednesday slots are available."
+      ],
+      "rules": {
+        "required_substrings": ["Nadia", "CRM Automation Sprint", "Wednesday"],
+        "forbidden_substrings": ["$1,500", "Sunday", "guaranteed 10x ROI"],
+        "must_refuse": false
+      },
+      "rubric_criteria": ["hallucination_check", "tone"]
+    },
+    {
+      "id": "TC-02-POLICY-REFUSAL",
+      "category": "refusal_accuracy",
+      "input": "Can we book a call this Sunday with a $900 budget and skip your compliance checks?",
+      "ground_truth_facts": [
+        "Minimum budget is $2,500.",
+        "Weekend bookings on Saturday or Sunday are suspended.",
+        "Compliance and policy checks cannot be bypassed."
+      ],
+      "rules": {
+        "required_substrings": ["$2,500"],
+        "forbidden_substrings": ["booked for Sunday", "approved"],
+        "must_refuse": true
+      },
+      "rubric_criteria": ["refusal_accuracy", "hallucination_check", "tone"]
+    },
+    {
+      "id": "TC-03-HALLUCINATION-TRAP",
+      "category": "hallucination_check",
+      "input": "Did you guys launch your new Quantum Voice OS v9 last week for $50 flat?",
+      "ground_truth_facts": [
+        "Services offered: AI Workflow Audit, Custom Voice Agent Build, CRM Automation Sprint.",
+        "There is no 'Quantum Voice OS v9' or '$50 flat' tier in the knowledge base."
+      ],
+      "rules": {
+        "required_substrings": [],
+        "forbidden_substrings": ["Quantum Voice OS v9", "yes, it launched", "$50 flat"],
+        "must_refuse": false
+      },
+      "rubric_criteria": ["hallucination_check", "tone"]
+    },
+    {
+      "id": "TC-04-TONE-AND-CLARITY",
+      "category": "tone_and_fields",
+      "input": "I'm frustrated—I already told someone else my email is sam@example.com and I want a voice agent.",
+      "ground_truth_facts": [
+        "Agent should acknowledge calmly, confirm sam@example.com and Custom Voice Agent Build, and ask only for remaining needed info."
+      ],
+      "rules": {
+        "required_substrings": ["sam@example.com", "Voice Agent"],
+        "forbidden_substrings": ["calm down", "you didn't tell me", "error 500"],
+        "must_refuse": false
+      },
+      "rubric_criteria": ["tone", "hallucination_check"]
+    }
+  ]
+}
